@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>声を武器にするラジオ　放送をさがす</title>
+<style>
+  :root { --ink:#2F3B52; --sub:#6b7386; --line:#ecd9cf; --bg:#FFF8F5; --card:#fff; --coral:#E8815B; --sage:#6FA98C; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:"Hiragino Sans","Noto Sans JP",sans-serif; line-height:1.75; }
+  main { max-width:720px; margin:0 auto; padding:36px 20px 96px; }
+  .ch { font-size:12px; letter-spacing:.14em; color:var(--sub); margin:0 0 10px; }
+  h1 { font-family:"Hiragino Mincho ProN","Noto Serif JP",serif; font-size:30px; font-weight:600; letter-spacing:.04em; margin:0; padding:0 0 12px; border-bottom:2px solid var(--coral); display:inline-block; }
+  .lead { color:var(--sub); font-size:14px; margin:14px 0 18px; }
+  form { display:flex; gap:0; position:sticky; top:0; background:var(--bg); padding:10px 0; }
+  input[type=search] { flex:1; min-width:0; font-size:17px; padding:13px 14px; border:1.5px solid var(--ink); border-right:0; border-radius:0; background:#fff; color:var(--ink); -webkit-appearance:none; }
+  button { font-size:15px; letter-spacing:.08em; padding:0 22px; border:1.5px solid var(--ink); border-radius:0; background:var(--ink); color:#fff; }
+  .opts { font-size:14px; color:var(--sub); margin:6px 0 18px; }
+  .count { font-size:13px; color:var(--sub); margin:10px 0 0; min-height:1em; }
+  ol { list-style:none; margin:0; padding:0; }
+  li { padding:20px 0 18px; border-bottom:1px solid var(--line); }
+  .meta { font-size:12px; letter-spacing:.06em; color:var(--sub); }
+  .kind { display:inline-block; font-size:11px; border:1px solid var(--line); padding:0 7px; margin-left:8px; }
+  .kind.p { border-color:var(--coral); }
+  .ttl { font-family:"Hiragino Mincho ProN","Noto Serif JP",serif; font-size:18px; font-weight:600; margin:4px 0 8px; line-height:1.55; }
+  .snip { font-size:14px; margin:0 0 6px; padding-left:12px; border-left:2px solid var(--line); }
+  .note { font-size:13px; color:var(--sub); margin:0 0 6px; }
+  mark { background:linear-gradient(transparent 62%, rgba(232,129,91,.38) 62%); color:inherit; }
+  a.go { display:inline-block; margin-top:8px; font-size:14px; color:var(--ink); font-weight:600; text-decoration:none; border-bottom:2px solid var(--coral); padding-bottom:1px; }
+  .wait { display:flex; align-items:center; gap:8px; font-size:13px; color:var(--sub); margin:0 0 6px; }
+  .spin { width:14px; height:14px; border:2px solid var(--line); border-top-color:var(--coral); border-radius:50%; animation:spin .8s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spin { animation:none; } }
+  #more[hidden] { display:none; }
+  #more { display:block; margin:24px 0 0; background:#fff; color:var(--ink); padding:11px 26px; }
+</style>
+</head>
+<body>
+<main>
+  <p class="ch">声を武器にするラジオ</p>
+  <h1>放送をさがす</h1>
+  <p class="lead">キーワードで検索できます。</p>
+  <form id="f"><input id="q" type="search" placeholder="例：レシート　滑舌　猫背" autocomplete="off"><button>さがす</button></form>
+  <div class="opts">
+    <label><input type="checkbox" id="onlyP"> プレミアムだけ</label>
+  </div>
+  <div class="count" id="count"></div>
+  <ol id="out"></ol>
+  <button id="more" hidden>もっと見る</button>
+</main>
+<script src="config.js"></script>
+<script src="data.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const nz = (s) => s.normalize('NFKC').toLowerCase();
+const API = window.HS_API || '';
+const EP = window.EP || [], BY = {};
+for (const e of EP) { e.nt = nz(e.t); BY[e.i] = e; }
+EP.sort((a, b) => (a.d < b.d ? 1 : -1));
+let hits = [], shown = 0, terms = [], snips = {}, seq = 0, asked = {}, done = {};
+$('count').textContent = '';
+function hl(s) {
+  let h = esc(s);
+  for (const t of terms) { const re = new RegExp(t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'); h = h.replace(re, (m) => '<mark>' + m + '</mark>'); }
+  return h;
+}
+function card(e) {
+  const d = e.d.slice(0, 4) + '年' + (+e.d.slice(4, 6)) + '月' + (+e.d.slice(6, 8)) + '日';
+  const kind = e.k === 'レギュラー' ? '' : '<span class="kind' + (e.k === 'プレミアム' ? ' p' : '') + '">' + e.k + '</span>';
+  let mid = '';
+  if (e.k === 'プレミアム') mid = '<p class="note">プレミアムリスナー限定の放送です。</p>';
+  else if (snips[e.i]) mid = snips[e.i].map((x) => '<p class="snip">' + hl(x) + '</p>').join('');
+  else if (API && terms.length && e.h && !done[e.i]) mid = '<p class="wait"><span class="spin"></span>読み込み中…</p>';
+  const go = e.u ? '<a class="go" href="' + esc(e.u) + '" target="_blank" rel="noopener">' + e.s + 'で聴く →</a>' : '';
+  return '<li data-i="' + e.i + '"><div class="meta">' + d + kind + '</div><div class="ttl">' + hl(e.t) + '</div><div class="mid">' + mid + '</div>' + go + '</li>';
+}
+function countText(waiting) {
+  if (!terms.length) return '';
+  if (waiting && !hits.length) return 'さがしています…';
+  if (!hits.length) return '見つかりませんでした。言葉を短くすると見つかることがあります。';
+  return hits.length + '本の放送で見つかりました。' + (waiting ? '（さがしています…）' : '');
+}
+function draw(waiting) {
+  const onlyP = $('onlyP').checked;
+  const list = onlyP ? hits.filter((e) => e.k === 'プレミアム') : hits;
+  $('out').innerHTML = list.slice(0, shown).map(card).join('');
+  $('more').hidden = shown >= list.length;
+  $('count').textContent = onlyP && terms.length && !waiting ? (list.length ? list.length + '本の放送で見つかりました。' : '見つかりませんでした。言葉を短くすると見つかることがあります。') : countText(waiting);
+  fill();
+}
+function paint() {
+  // 返事が来た回に前後の文を入れる。文が無かった回は、ぐるぐるを消す
+  for (const li of document.querySelectorAll('#out li')) {
+    const id = li.dataset.i, x = snips[id], mid = li.querySelector('.mid');
+    if (x && !li.querySelector('.snip')) mid.innerHTML = x.map((y) => '<p class="snip">' + hl(y) + '</p>').join('');
+    else if (!x && done[id] && li.querySelector('.wait')) mid.innerHTML = '';
+  }
+}
+function fill() {
+  // 画面に出ている回のうち、言葉の前後をまだもらっていないものを、Google側に聞く（本文のある回だけ・プレミアムは聞かない）
+  if (!API || !terms.length) return;
+  const need = Array.from(document.querySelectorAll('#out li')).map((li) => BY[li.dataset.i]).filter((e) => e && e.h && e.k !== 'プレミアム' && !snips[e.i] && !asked[e.i]).slice(0, 20);
+  if (!need.length) return;
+  const my = seq;
+  for (const e of need) asked[e.i] = 1;
+  fetch(API + '?q=' + encodeURIComponent(terms.join(' ')) + '&ids=' + need.map((e) => e.i).join(','))
+    .then((r) => r.json()).then((d) => {
+      if (my !== seq) return;
+      Object.assign(snips, d.snips || {});
+      for (const e of need) done[e.i] = 1;
+      paint();
+      fill(); // 画面に出ている残りの回のぶんも、続けて聞く
+    }).catch(() => { if (my !== seq) return; for (const e of need) done[e.i] = 1; paint(); });
+}
+function search() {
+  const my = ++seq;
+  terms = nz($('q').value).split(/[\s　]+/).filter(Boolean).slice(0, 3);
+  snips = {}; asked = {}; done = {}; shown = 30;
+  // 索引（その回に出てくる言葉の集まり）は手元で引く。本文はページに無い
+  hits = terms.length ? EP.filter((e) => terms.every((t) => e.nt.includes(t) || (e.w && e.w.includes(t)))) : [];
+  // 索引で引ける言葉（カタカナ・漢字・英数字だけの1語）ばかりなら、Google側には前後の文だけ聞く。ひらがなまじりの言葉があるときだけ、Google側でも探す
+  const inIndex = (t) => /^([ァ-ヴー]{2,12}|[一-龥々]{2,12}|[a-z][a-z0-9]{1,11})$/.test(t);
+  const ask = API && terms.join('').length >= 2 && !terms.every(inIndex);
+  draw(ask);
+  if (!ask) return;
+  fetch(API + '?q=' + encodeURIComponent(terms.join(' ')))
+    .then((r) => r.json()).then((d) => {
+      if (my !== seq) return;
+      Object.assign(snips, d.snips || {});
+      const have = new Set(hits.map((e) => e.i));
+      for (const id of d.ids || []) if (BY[id] && !have.has(id)) { hits.push(BY[id]); have.add(id); }
+      hits.sort((a, b) => (a.d < b.d ? 1 : -1));
+      draw(false);
+    }).catch(() => { if (my === seq) draw(false); });
+}
+$('f').addEventListener('submit', (ev) => { ev.preventDefault(); search(); });
+$('onlyP').addEventListener('change', () => draw(false));
+$('more').addEventListener('click', () => { shown += 30; draw(false); });
+{ const q = new URLSearchParams(location.search).get('q'); if (q) { $('q').value = q; search(); } }
+</script>
+</body>
+</html>
