@@ -6,50 +6,51 @@
 <meta name="robots" content="noindex">
 <title>声を武器にするラジオ　放送をさがす</title>
 <style>
-  :root { --ink:#2F3B52; --sub:#6b7386; --line:#ecd9cf; --bg:#FFF8F5; --card:#fff; --coral:#E8815B; --sage:#6FA98C; }
+  /* 文字の大きさは4段（12・14・17・24）／すき間は 8・16・24・40 の刻み／コーラルは探した言葉のしるしと「聴く」だけ */
+  :root { --ink:#2F3B52; --sub:#6b7386; --line:#e6d6cc; --bg:#FFF8F5; --coral:#E8815B; }
   * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--ink); font-family:"Hiragino Sans","Noto Sans JP",sans-serif; line-height:1.75; }
-  main { max-width:720px; margin:0 auto; padding:36px 20px 96px; }
-  .ch { font-size:12px; letter-spacing:.14em; color:var(--sub); margin:0 0 10px; }
-  h1 { font-family:"Hiragino Mincho ProN","Noto Serif JP",serif; font-size:30px; font-weight:600; letter-spacing:.04em; margin:0; padding:0 0 12px; border-bottom:2px solid var(--coral); display:inline-block; }
-  .lead { color:var(--sub); font-size:14px; margin:14px 0 18px; }
-  form { display:flex; gap:0; position:sticky; top:0; background:var(--bg); padding:10px 0; }
-  input[type=search] { flex:1; min-width:0; font-size:17px; padding:13px 14px; border:1.5px solid var(--ink); border-right:0; border-radius:0; background:#fff; color:var(--ink); -webkit-appearance:none; }
-  button { font-size:15px; letter-spacing:.08em; padding:0 22px; border:1.5px solid var(--ink); border-radius:0; background:var(--ink); color:#fff; }
-  .opts { display:flex; flex-wrap:wrap; gap:6px 18px; font-size:14px; color:var(--sub); margin:6px 0 18px; }
-  .count { font-size:13px; color:var(--sub); margin:10px 0 0; min-height:1em; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:"Hiragino Sans","Noto Sans JP",sans-serif; font-size:14px; line-height:1.8; }
+  main { max-width:640px; margin:0 auto; padding:24px 20px 96px; }
+  .ch { font-size:12px; letter-spacing:.12em; color:var(--sub); margin:0; }
+  h1 { font-family:"Hiragino Mincho ProN","Noto Serif JP",serif; font-size:24px; font-weight:600; letter-spacing:.04em; line-height:1.4; margin:0 0 16px; }
+  form { display:flex; position:sticky; top:0; background:var(--bg); padding:8px 0; z-index:1; }
+  input[type=search] { flex:1; min-width:0; font-size:17px; padding:12px 16px; border:1px solid var(--ink); border-right:0; border-radius:0; background:#fff; color:var(--ink); -webkit-appearance:none; }
+  input[type=search]::placeholder { color:#a3a9b6; }
+  button { font-size:14px; letter-spacing:.08em; padding:0 24px; border:1px solid var(--ink); border-radius:0; background:var(--ink); color:#fff; }
+  .lead { font-size:12px; color:var(--sub); margin:8px 0 0; }
+  .opts { display:flex; flex-wrap:wrap; gap:8px 24px; font-size:14px; color:var(--sub); margin:8px 0 0; }
+  .opts label { display:flex; align-items:center; gap:8px; }
+  .opts input { width:16px; height:16px; margin:0; accent-color:var(--ink); }
+  .count { font-size:12px; color:var(--sub); margin:24px 0 0; min-height:1em; }
   ol { list-style:none; margin:0; padding:0; }
-  li { padding:20px 0 18px; border-bottom:1px solid var(--line); }
-  .meta { font-size:12px; letter-spacing:.06em; color:var(--sub); }
-  .kind { display:inline-block; font-size:11px; border:1px solid var(--line); padding:0 7px; margin-left:8px; }
-  .kind.p { border-color:var(--coral); }
-  .ttl { font-family:"Hiragino Mincho ProN","Noto Serif JP",serif; font-size:18px; font-weight:600; margin:4px 0 8px; line-height:1.55; }
-  .snip { font-size:14px; margin:0 0 6px; padding-left:12px; border-left:2px solid var(--line); }
-  .note { font-size:13px; color:var(--sub); margin:0 0 6px; }
-  mark { background:linear-gradient(transparent 62%, rgba(232,129,91,.38) 62%); color:inherit; }
-  a.go { display:inline-block; margin-top:8px; font-size:14px; color:var(--ink); font-weight:600; text-decoration:none; border-bottom:2px solid var(--coral); padding-bottom:1px; }
-  .wait { display:flex; align-items:center; gap:8px; font-size:13px; color:var(--sub); margin:0 0 6px; }
-  .spin { width:14px; height:14px; border:2px solid var(--line); border-top-color:var(--coral); border-radius:50%; animation:spin .8s linear infinite; }
+  li { display:grid; grid-template-columns:56px 1fr; column-gap:16px; padding:24px 0; border-bottom:1px solid var(--line); }
+  .day { font-size:12px; line-height:1.5; color:var(--sub); letter-spacing:.04em; padding-top:4px; }
+  .day b { display:block; font-size:17px; font-weight:600; color:var(--ink); letter-spacing:0; font-family:"Hiragino Mincho ProN","Noto Serif JP",serif; }
+  .body { min-width:0; }
+  .kind { font-size:12px; color:var(--sub); margin:0 0 4px; letter-spacing:.08em; }
+  .ttl { font-family:"Hiragino Mincho ProN","Noto Serif JP",serif; font-size:17px; font-weight:600; line-height:1.6; margin:0 0 8px; overflow-wrap:anywhere; }
+  .snip { font-size:14px; line-height:1.7; margin:0 0 8px; color:var(--sub); }
+  .note { font-size:12px; color:var(--sub); margin:0 0 8px; }
+  mark { background:linear-gradient(transparent 60%, rgba(232,129,91,.4) 60%); color:inherit; }
+  a.go { display:inline-block; font-size:14px; color:var(--ink); font-weight:600; text-decoration:none; border-bottom:1px solid var(--coral); }
+  .wait { display:flex; align-items:center; gap:8px; font-size:12px; color:var(--sub); margin:0 0 8px; }
+  .spin { width:12px; height:12px; border:2px solid var(--line); border-top-color:var(--coral); border-radius:50%; animation:spin .8s linear infinite; }
   @keyframes spin { to { transform:rotate(360deg); } }
   @media (prefers-reduced-motion: reduce) { .spin { animation:none; } }
-  .hero-art { display:block; width:min(100%,560px); height:auto; margin:0 0 22px; }
   #home[hidden] { display:none; }
-  #home { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:8px 0 0; }
-  .new { display:flex; flex-direction:column; border-top:2px solid var(--coral); background:#fff; padding:14px 14px 16px; min-width:0; }
-  .new .lab { font-size:12px; letter-spacing:.08em; color:var(--sub); margin:0 0 6px; }
-  .new .ttl { font-size:15px; margin:2px 0 10px; overflow-wrap:anywhere; }
-  .new a.go { margin-top:auto; align-self:flex-start; }
+  #home { margin:24px 0 0; }
+  .top { display:flex; align-items:flex-end; justify-content:space-between; gap:16px; margin:0 0 8px; }
+  .top h1 { margin:0 0 8px; }
+  .hero-art { display:block; width:112px; height:auto; flex:none; }
+  .lab { font-size:12px; letter-spacing:.12em; color:var(--sub); margin:0; padding:0 0 8px; border-bottom:1px solid var(--ink); }
   #more[hidden] { display:none; }
-  #more { display:block; margin:24px 0 0; background:#fff; color:var(--ink); padding:11px 26px; }
+  #more { display:block; margin:24px auto 0; background:transparent; color:var(--ink); padding:12px 40px; }
 </style>
 </head>
 <body>
 <main>
-  <img class="hero-art" src="hero.jpg" width="1400" height="700" alt="並んだ放送の中から1本を見つけた、みかさん">
-  <p class="ch">声を武器にするラジオ</p>
-  <h1>放送をさがす</h1>
-  <p class="lead">キーワードで検索できます。</p>
-  <form id="f"><input id="q" type="search" placeholder="例：レシート　滑舌　猫背" autocomplete="off"><button>さがす</button></form>
+  <header class="top"><div><p class="ch">声を武器にするラジオ</p><h1>放送をさがす</h1></div><img class="hero-art" src="hero_s.jpg" width="640" height="612" alt=""></header>
+  <form id="f"><input id="q" type="search" placeholder="キーワードで検索できます" autocomplete="off"><button>さがす</button></form>
   <div class="opts">
     <label><input type="checkbox" id="onlyP"> プレミアムだけ</label>
     <label><input type="checkbox" id="withL"> 朝ライブもさがす</label>
@@ -73,11 +74,17 @@ let hits = [], shown = 0, terms = [], snips = {}, seq = 0, asked = {}, done = {}
 $('count').textContent = '';
 // 何も探していないとき: Voicyの最新の放送と、最新のプレミアム回を左右に並べる（12/3 みかさん）
 {
-  const day = (d) => d.slice(0, 4) + '年' + (+d.slice(4, 6)) + '月' + (+d.slice(6, 8)) + '日';
-  const box = (lab, e) => e ? '<div class="new"><p class="lab">' + lab + '</p><div class="meta">' + day(e.d) + '</div><div class="ttl">' + esc(e.t) + '</div><a class="go" href="' + esc(e.u) + '" target="_blank" rel="noopener">Voicyで聴く →</a></div>' : '';
   const reg = EP.find((e) => e.k === 'レギュラー' && e.s === 'Voicy'), pre = EP.find((e) => e.k === 'プレミアム' && e.s === 'Voicy');
-  $('home').innerHTML = box('最新の放送', reg) + box('最新のプレミアム', pre);
+  $('home').innerHTML = '<p class="lab">新着</p><ol>' + [reg, pre].filter(Boolean).map(card).join('') + '</ol>';
   $('home').hidden = false;
+}
+function near(x) {
+  // 探した言葉の前18字・後ろ30字だけにする
+  const low = x.toLowerCase(); let at = -1, len = 0;
+  for (const t of terms) { const i = low.indexOf(t); if (i >= 0 && (at < 0 || i < at)) { at = i; len = t.length; } }
+  if (at < 0) return x.length > 52 ? x.slice(0, 50) + '…' : x;
+  const a = Math.max(0, at - 18), b = Math.min(x.length, at + len + 30);
+  return (a > 0 ? '…' : '') + x.slice(a, b).replace(/^…|…$/g, '') + (b < x.length ? '…' : '');
 }
 function hl(s) {
   let h = esc(s);
@@ -85,14 +92,14 @@ function hl(s) {
   return h;
 }
 function card(e) {
-  const d = e.d.slice(0, 4) + '年' + (+e.d.slice(4, 6)) + '月' + (+e.d.slice(6, 8)) + '日';
-  const kind = e.k === 'レギュラー' ? '' : '<span class="kind' + (e.k === 'プレミアム' ? ' p' : '') + '">' + e.k + '</span>';
+  const d = '<div class="day">' + e.d.slice(0, 4) + '<b>' + (+e.d.slice(4, 6)) + '.' + e.d.slice(6, 8) + '</b></div>';
+  const kind = (e.k === 'レギュラー' || e.k === 'プレミアム') ? '' : '<p class="kind">' + e.k + '</p>';
   let mid = '';
   if (e.k === 'プレミアム') mid = '<p class="note">プレミアムリスナー限定の放送です。</p>';
-  else if (snips[e.i]) mid = snips[e.i].map((x) => '<p class="snip">' + hl(x) + '</p>').join('');
+  else if (snips[e.i]) mid = '<p class="snip">' + hl(near(snips[e.i][0])) + '</p>';
   else if (API && terms.length && e.h && !done[e.i]) mid = '<p class="wait"><span class="spin"></span>読み込み中…</p>';
   const go = e.u ? '<a class="go" href="' + esc(e.u) + '" target="_blank" rel="noopener">' + e.s + 'で聴く →</a>' : '';
-  return '<li data-i="' + e.i + '"><div class="meta">' + d + kind + '</div><div class="ttl">' + hl(e.t) + '</div><div class="mid">' + mid + '</div>' + go + '</li>';
+  return '<li data-i="' + e.i + '">' + d + '<div class="body">' + kind + '<div class="ttl">' + hl(e.t) + '</div><div class="mid">' + mid + '</div>' + go + '</div></li>';
 }
 function draw(waiting) {
   // 朝ライブの回は、チェックを入れたときだけ結果に出す（12/3 みかさん: コメント返しが多く、引っかかりすぎるため）
@@ -108,7 +115,7 @@ function paint() {
   // 返事が来た回に前後の文を入れる。文が無かった回は、ぐるぐるを消す
   for (const li of document.querySelectorAll('#out li')) {
     const id = li.dataset.i, x = snips[id], mid = li.querySelector('.mid');
-    if (x && !li.querySelector('.snip')) mid.innerHTML = x.map((y) => '<p class="snip">' + hl(y) + '</p>').join('');
+    if (x && !li.querySelector('.snip')) mid.innerHTML = '<p class="snip">' + hl(near(x[0])) + '</p>';
     else if (!x && done[id] && li.querySelector('.wait')) mid.innerHTML = '';
   }
 }
