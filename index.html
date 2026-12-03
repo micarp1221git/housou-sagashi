@@ -16,7 +16,7 @@
   form { display:flex; gap:0; position:sticky; top:0; background:var(--bg); padding:10px 0; }
   input[type=search] { flex:1; min-width:0; font-size:17px; padding:13px 14px; border:1.5px solid var(--ink); border-right:0; border-radius:0; background:#fff; color:var(--ink); -webkit-appearance:none; }
   button { font-size:15px; letter-spacing:.08em; padding:0 22px; border:1.5px solid var(--ink); border-radius:0; background:var(--ink); color:#fff; }
-  .opts { font-size:14px; color:var(--sub); margin:6px 0 18px; }
+  .opts { display:flex; flex-wrap:wrap; gap:6px 18px; font-size:14px; color:var(--sub); margin:6px 0 18px; }
   .count { font-size:13px; color:var(--sub); margin:10px 0 0; min-height:1em; }
   ol { list-style:none; margin:0; padding:0; }
   li { padding:20px 0 18px; border-bottom:1px solid var(--line); }
@@ -44,6 +44,7 @@
   <form id="f"><input id="q" type="search" placeholder="例：レシート　滑舌　猫背" autocomplete="off"><button>さがす</button></form>
   <div class="opts">
     <label><input type="checkbox" id="onlyP"> プレミアムだけ</label>
+    <label><input type="checkbox" id="withL"> 朝ライブもさがす</label>
   </div>
   <div class="count" id="count"></div>
   <ol id="out"></ol>
@@ -76,18 +77,13 @@ function card(e) {
   const go = e.u ? '<a class="go" href="' + esc(e.u) + '" target="_blank" rel="noopener">' + e.s + 'で聴く →</a>' : '';
   return '<li data-i="' + e.i + '"><div class="meta">' + d + kind + '</div><div class="ttl">' + hl(e.t) + '</div><div class="mid">' + mid + '</div>' + go + '</li>';
 }
-function countText(waiting) {
-  if (!terms.length) return '';
-  if (waiting && !hits.length) return 'さがしています…';
-  if (!hits.length) return '見つかりませんでした。言葉を短くすると見つかることがあります。';
-  return hits.length + '本の放送で見つかりました。' + (waiting ? '（さがしています…）' : '');
-}
 function draw(waiting) {
-  const onlyP = $('onlyP').checked;
-  const list = onlyP ? hits.filter((e) => e.k === 'プレミアム') : hits;
+  // 朝ライブの回は、チェックを入れたときだけ結果に出す（12/3 みかさん: コメント返しが多く、引っかかりすぎるため）
+  const onlyP = $('onlyP').checked, withL = $('withL').checked;
+  const list = hits.filter((e) => (!onlyP || e.k === 'プレミアム') && (withL || e.k !== '朝ライブ'));
   $('out').innerHTML = list.slice(0, shown).map(card).join('');
   $('more').hidden = shown >= list.length;
-  $('count').textContent = onlyP && terms.length && !waiting ? (list.length ? list.length + '本の放送で見つかりました。' : '見つかりませんでした。言葉を短くすると見つかることがあります。') : countText(waiting);
+  $('count').textContent = !terms.length ? '' : (waiting && !list.length) ? 'さがしています…' : !list.length ? '見つかりませんでした。言葉を短くすると見つかることがあります。' : list.length + '本の放送で見つかりました。' + (waiting ? '（さがしています…）' : '');
   fill();
 }
 function paint() {
@@ -137,6 +133,7 @@ function search() {
 }
 $('f').addEventListener('submit', (ev) => { ev.preventDefault(); search(); });
 $('onlyP').addEventListener('change', () => draw(false));
+$('withL').addEventListener('change', () => draw(false));
 $('more').addEventListener('click', () => { shown += 30; draw(false); });
 { const q = new URLSearchParams(location.search).get('q'); if (q) { $('q').value = q; search(); } }
 </script>
