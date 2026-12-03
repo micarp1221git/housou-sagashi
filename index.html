@@ -32,6 +32,12 @@
   .spin { width:14px; height:14px; border:2px solid var(--line); border-top-color:var(--coral); border-radius:50%; animation:spin .8s linear infinite; }
   @keyframes spin { to { transform:rotate(360deg); } }
   @media (prefers-reduced-motion: reduce) { .spin { animation:none; } }
+  #home[hidden] { display:none; }
+  #home { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:8px 0 0; }
+  .new { display:flex; flex-direction:column; border-top:2px solid var(--coral); background:#fff; padding:14px 14px 16px; min-width:0; }
+  .new .lab { font-size:12px; letter-spacing:.08em; color:var(--sub); margin:0 0 6px; }
+  .new .ttl { font-size:15px; margin:2px 0 10px; overflow-wrap:anywhere; }
+  .new a.go { margin-top:auto; align-self:flex-start; }
   #more[hidden] { display:none; }
   #more { display:block; margin:24px 0 0; background:#fff; color:var(--ink); padding:11px 26px; }
 </style>
@@ -47,6 +53,7 @@
     <label><input type="checkbox" id="withL"> 朝ライブもさがす</label>
   </div>
   <div class="count" id="count"></div>
+  <section id="home" hidden></section>
   <ol id="out"></ol>
   <button id="more" hidden>もっと見る</button>
 </main>
@@ -62,6 +69,14 @@ for (const e of EP) { e.nt = nz(e.t); BY[e.i] = e; }
 EP.sort((a, b) => (a.d < b.d ? 1 : -1));
 let hits = [], shown = 0, terms = [], snips = {}, seq = 0, asked = {}, done = {};
 $('count').textContent = '';
+// 何も探していないとき: Voicyの最新の放送と、最新のプレミアム回を左右に並べる（12/3 みかさん）
+{
+  const day = (d) => d.slice(0, 4) + '年' + (+d.slice(4, 6)) + '月' + (+d.slice(6, 8)) + '日';
+  const box = (lab, e) => e ? '<div class="new"><p class="lab">' + lab + '</p><div class="meta">' + day(e.d) + '</div><div class="ttl">' + esc(e.t) + '</div><a class="go" href="' + esc(e.u) + '" target="_blank" rel="noopener">Voicyで聴く →</a></div>' : '';
+  const reg = EP.find((e) => e.k === 'レギュラー' && e.s === 'Voicy'), pre = EP.find((e) => e.k === 'プレミアム' && e.s === 'Voicy');
+  $('home').innerHTML = box('最新の放送', reg) + box('最新のプレミアム', pre);
+  $('home').hidden = false;
+}
 function hl(s) {
   let h = esc(s);
   for (const t of terms) { const re = new RegExp(t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'); h = h.replace(re, (m) => '<mark>' + m + '</mark>'); }
@@ -79,6 +94,7 @@ function card(e) {
 }
 function draw(waiting) {
   // 朝ライブの回は、チェックを入れたときだけ結果に出す（12/3 みかさん: コメント返しが多く、引っかかりすぎるため）
+  $('home').hidden = terms.length > 0;
   const onlyP = $('onlyP').checked, withL = $('withL').checked;
   const list = hits.filter((e) => (!onlyP || e.k === 'プレミアム') && (withL || e.k !== '朝ライブ'));
   $('out').innerHTML = list.slice(0, shown).map(card).join('');
