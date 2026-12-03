@@ -32,6 +32,7 @@
   .spin { width:14px; height:14px; border:2px solid var(--line); border-top-color:var(--coral); border-radius:50%; animation:spin .8s linear infinite; }
   @keyframes spin { to { transform:rotate(360deg); } }
   @media (prefers-reduced-motion: reduce) { .spin { animation:none; } }
+  .hero-art { display:block; width:min(100%,560px); height:auto; margin:0 0 22px; }
   #home[hidden] { display:none; }
   #home { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:8px 0 0; }
   .new { display:flex; flex-direction:column; border-top:2px solid var(--coral); background:#fff; padding:14px 14px 16px; min-width:0; }
@@ -44,6 +45,7 @@
 </head>
 <body>
 <main>
+  <img class="hero-art" src="hero.jpg" width="1400" height="700" alt="並んだ放送の中から1本を見つけた、みかさん">
   <p class="ch">声を武器にするラジオ</p>
   <h1>放送をさがす</h1>
   <p class="lead">キーワードで検索できます。</p>
